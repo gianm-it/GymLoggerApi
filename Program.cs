@@ -37,6 +37,22 @@ app.MapDelete("/exercises/{id}", (int id) =>
     workout.Exercises.Remove(exercise);
     return Results.NoContent();
 });
+
+app.MapPut("/exercises/{id}", (int id, Exercise updatedExercise) =>
+{
+    var exercise = workout.Exercises.FirstOrDefault(e => e.Id == id);
+    if (exercise == null)
+    {
+        return Results.NotFound();
+    }
+    exercise.Name = updatedExercise.Name;
+    exercise.Sets = updatedExercise.Sets;
+    exercise.Reps = updatedExercise.Reps;
+    exercise.WeightKg = updatedExercise.WeightKg;
+    exercise.BodyKg = updatedExercise.BodyKg;
+    
+    return Results.Ok(exercise);
+});
 app.Run();
 
 
