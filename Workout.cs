@@ -3,16 +3,19 @@ public class Workout
 {
     public List<Exercise> Exercises {get; set;}
     private int _nextId = 1;
+
     public Workout()
     {
         Exercises = new List<Exercise>();
     }
+
     public void AddExercise(Exercise ex)
     {
        ex.Id = _nextId;
        _nextId++;
        Exercises.Add(ex);
     }
+
     public double CalculateTotalVolume()
     {
         double total = 0;
