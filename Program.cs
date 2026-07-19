@@ -2,8 +2,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))); 
-
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+});
 builder.Services.AddSwaggerGen();
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -60,6 +63,36 @@ app.MapPut("/exercises/{id}", async (AppDbContext db, int id, Exercise updatedEx
     await db.SaveChangesAsync();
     return Results.Ok(exercise);
 });
+
+app.MapPost("/workouts", async (AppDbContext db, Workout newWorkout) =>
+{
+    db.Workouts.Add(newWorkout);
+    await db.SaveChangesAsync();
+    return Results.Created($"/workouts/{newWorkout.Id}", newWorkout);
+});
+
+app.MapPost("/workouts/{workoutId}/exercises", async (AppDbContext db, int workoutId, Exercise newExercise) =>
+{
+    var workout = await db.Workouts.FindAsync(workoutId);
+    if (workout == null)
+    {
+        return Results.NotFound($"Workout {workoutId} not found.");
+    }
+
+    newExercise.WorkoutId = workoutId;
+    db.Exercises.Add(newExercise);
+    await db.SaveChangesAsync();
+    return Results.Created($"/exercises/{newExercise.Id}", newExercise);
+});
+
+app.MapGet("/workouts/{workoutId}/exercises", async (AppDbContext db, int workoutId) =>
+{
+    var exercises = await db.Exercises
+        .Where(e => e.WorkoutId == workoutId)
+        .ToListAsync();
+    return exercises;
+});
+
 app.Run();
 
 

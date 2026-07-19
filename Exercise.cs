@@ -8,7 +8,10 @@ public class Exercise
     public double WeightKg { get; set; }
     public double BodyKg {get; set;}
     public int Id {get; set;}
+    public int WorkoutId { get; set; }
+    public Workout Workout { get; set; }
     
+    public Exercise() { }
     public Exercise (string name, int sets, int reps, double weightKg, double bodyKg = 0)
     {
         if (sets <= 0)
