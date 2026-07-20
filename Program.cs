@@ -93,6 +93,20 @@ app.MapGet("/workouts/{workoutId}/exercises", async (AppDbContext db, int workou
     return exercises;
 });
 
+app.MapGet("/workouts/{id}", async (AppDbContext db, int id) =>
+{
+    var workout = await db.Workouts
+        .Include(w => w.Exercises)
+        .FirstOrDefaultAsync(w => w.Id == id);
+
+    if (workout == null)
+    {
+        return Results.NotFound();
+    }
+
+    return Results.Ok(workout);
+});
+
 app.Run();
 
 
