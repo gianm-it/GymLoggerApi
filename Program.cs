@@ -72,6 +72,19 @@ app.MapPost("/workouts/{workoutId}/exercises", async (AppDbContext db, int worko
         return Results.NotFound($"Workout {workoutId} not found.");
     }
 
+    if (newExercise.Sets <= 0)
+    {
+        return Results.BadRequest("Sets must be greater than zero.");
+    }
+    if (newExercise.Reps <= 0)
+    {
+        return Results.BadRequest("Reps must be greater than zero.");
+    }
+    if (newExercise.WeightKg < 0)
+    {
+        return Results.BadRequest("Weight cannot be negative.");
+    }
+
     newExercise.WorkoutId = workoutId;
     db.Exercises.Add(newExercise);
     await db.SaveChangesAsync();
@@ -100,6 +113,10 @@ app.MapGet("/workouts/{id}", async (AppDbContext db, int id) =>
     return Results.Ok(workout);
 });
 
+app.MapGet("/workouts", async (AppDbContext db) =>
+{
+    return await db.Workouts.ToListAsync();
+});
+
 app.Run();
-
-
+ 
