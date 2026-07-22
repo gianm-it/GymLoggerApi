@@ -131,4 +131,29 @@ app.MapPut("/exercises/{id}", async (AppDbContext db, int id, Exercise updatedEx
     return Results.Ok(exercise);
 });
 
+app.MapPut("/workouts/{id}", async (AppDbContext db, int id, Workout updatedWorkout) =>
+{
+    var workout = await db.Workouts.FindAsync(id);
+    if (workout == null)
+    {
+        return Results.NotFound();
+    }
+    
+    workout.Name = updatedWorkout.Name;
+
+    await db.SaveChangesAsync();
+    return Results.Ok(workout);
+});
+
+app.MapDelete("/workouts/{id}", async (AppDbContext db, int id) =>
+{
+    var workout = await db.Workouts.FindAsync(id);
+    if (workout == null)
+    {
+        return Results.NotFound();
+    }
+    db.Workouts.Remove(workout);
+    await db.SaveChangesAsync();
+    return Results.NoContent();
+});
 app.Run();
