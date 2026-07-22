@@ -40,23 +40,6 @@ app.MapDelete("/exercises/{id}", async (AppDbContext db, int id) =>
     return Results.NoContent();
 });
 
-app.MapPut("/exercises/{id}", async (AppDbContext db, int id, Exercise updatedExercise) =>
-{
-    var exercise = await db.Exercises.FindAsync(id);
-    if (exercise == null)
-    {
-        return Results.NotFound();
-    }
-    exercise.Name = updatedExercise.Name;
-    exercise.Sets = updatedExercise.Sets;
-    exercise.Reps = updatedExercise.Reps;
-    exercise.WeightKg = updatedExercise.WeightKg;
-    exercise.BodyKg = updatedExercise.BodyKg;
-    
-    await db.SaveChangesAsync();
-    return Results.Ok(exercise);
-});
-
 app.MapPost("/workouts", async (AppDbContext db, Workout newWorkout) =>
 {
     db.Workouts.Add(newWorkout);
@@ -118,5 +101,34 @@ app.MapGet("/workouts", async (AppDbContext db) =>
     return await db.Workouts.ToListAsync();
 });
 
+app.MapPut("/exercises/{id}", async (AppDbContext db, int id, Exercise updatedExercise) =>
+{
+    var exercise = await db.Exercises.FindAsync(id);
+    if (exercise == null)
+    {
+        return Results.NotFound();
+    }
+    if (updatedExercise.Sets <= 0)
+    {
+        return Results.BadRequest("Sets must be greater than zero.");
+    }
+    if (updatedExercise.Reps <= 0)
+    {
+        return Results.BadRequest("Reps must be greater than zero.");
+    }
+    if (updatedExercise.WeightKg < 0)
+    {
+        return Results.BadRequest("Weight cannot be negative.");
+    }
+
+    exercise.Name = updatedExercise.Name;
+    exercise.Sets = updatedExercise.Sets;
+    exercise.Reps = updatedExercise.Reps;
+    exercise.WeightKg = updatedExercise.WeightKg;
+    exercise.BodyKg = updatedExercise.BodyKg;
+
+    await db.SaveChangesAsync();
+    return Results.Ok(exercise);
+});
+
 app.Run();
- 
