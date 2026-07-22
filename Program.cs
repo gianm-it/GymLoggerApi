@@ -28,13 +28,6 @@ app.MapGet("/exercises", async (AppDbContext db) =>
     return await db.Exercises.ToListAsync();
 });
 
-app.MapPost("/exercises", async (AppDbContext db, Exercise newExercise) =>
-{
-    db.Exercises.Add(newExercise);
-    await db.SaveChangesAsync();
-    return Results.Created($"/exercises/{newExercise.Id}", newExercise);
-});
-
 app.MapDelete("/exercises/{id}", async (AppDbContext db, int id) =>
 {
     var exercise = await db.Exercises.FindAsync(id);
