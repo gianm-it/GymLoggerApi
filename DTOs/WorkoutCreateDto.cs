@@ -1,4 +1,3 @@
-public class WorkoutCreateDto
+public class WorkoutCreateDto : WorkoutWriteDto
 {
-    public string Name { get; set; }
 }

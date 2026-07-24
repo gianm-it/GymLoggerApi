@@ -1,8 +1,3 @@
-public class ExerciseUpdateDto
+public class ExerciseUpdateDto : ExerciseWriteDto
 {
-    public string Name { get; set; }
-    public int Sets { get; set; }
-    public int Reps { get; set; }
-    public double WeightKg { get; set; }
-    public double BodyKg { get; set; }
 }
