@@ -115,3 +115,5 @@ app.MapDelete("/workouts/{id}", async (AppDbContext db, int id) =>
 });
 
 app.Run();
+
+public partial class Program;
